@@ -1,0 +1,302 @@
+{% extends "base.html" %}
+
+{% block title %}SlotWise - Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <div class="dashboard-header">
+        <div>
+            <h2>Welcome, {% if user is defined and user %}{{ user.full_name or user.username }}{% else %}Driver{% endif %}</h2>
+            <p class="dashboard-subtitle">Manage your vehicles, browse open slots, and track reservations.</p>
+        </div>
+        <button onclick="showAddVehicleModal()" class="btn btn-primary">+ Add Vehicle</button>
+    </div>
+
+    <div class="stats-bar">
+        <div class="stat-card">
+            <div>
+                <div class="stat-label">Registered Vehicles</div>
+                <div class="stat-value" id="stat-vehicles">0</div>
+            </div>
+            <div class="stat-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div>
+                <div class="stat-label">Available Slots</div>
+                <div class="stat-value" id="stat-slots">0</div>
+            </div>
+            <div class="stat-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 17V7h4a3 3 0 0 1 0 6H9"/></svg>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div>
+                <div class="stat-label">My Reservations</div>
+                <div class="stat-value" id="stat-reservations">0</div>
+            </div>
+            <div class="stat-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+        <div class="dashboard-card">
+            <div class="card-header">
+                <h3>My Vehicles</h3>
+                <button onclick="showAddVehicleModal()" class="btn btn-secondary btn-small">+ Add</button>
+            </div>
+            <div id="vehicles-list" class="item-list"></div>
+        </div>
+
+        <div class="dashboard-card">
+            <div class="card-header">
+                <h3>Available Slots</h3>
+                <button onclick="loadSlots()" class="btn btn-secondary btn-small">Refresh</button>
+            </div>
+            <div id="slots-list" class="item-list"></div>
+        </div>
+
+        <div class="dashboard-card">
+            <div class="card-header">
+                <h3>My Reservations</h3>
+                <button onclick="loadReservations()" class="btn btn-secondary btn-small">Refresh</button>
+            </div>
+            <div id="reservations-list" class="item-list"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Vehicle Modal -->
+<div id="addVehicleModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeModal()">&times;</span>
+        <h3>Add Vehicle</h3>
+        <form id="addVehicleForm">
+            <div class="form-group">
+                <label for="license_plate">License Plate</label>
+                <input type="text" id="license_plate" name="license_plate" placeholder="ABC-1234" required>
+            </div>
+            <div class="form-group">
+                <label for="vehicle_type">Vehicle Type</label>
+                <select id="vehicle_type" name="vehicle_type" required>
+                    <option value="car">Car</option>
+                    <option value="bike">Bike</option>
+                    <option value="truck">Truck</option>
+                    <option value="suv">SUV</option>
+                </select>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="make">Make</label>
+                    <input type="text" id="make" name="make" placeholder="Toyota">
+                </div>
+                <div class="form-group">
+                    <label for="model">Model</label>
+                    <input type="text" id="model" name="model" placeholder="Camry">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="color">Color</label>
+                <input type="text" id="color" name="color" placeholder="Silver">
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">Save Vehicle</button>
+        </form>
+    </div>
+</div>
+
+<!-- Book Slot Modal -->
+<div id="bookSlotModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeBookModal()">&times;</span>
+        <h3>Book Slot <span id="book_slot_label" class="plate-badge"></span></h3>
+        <form id="bookSlotForm">
+            <input type="hidden" id="book_slot_id" name="slot_id">
+            <div class="form-group">
+                <label for="book_vehicle_id">Select Vehicle</label>
+                <select id="book_vehicle_id" name="vehicle_id" required></select>
+            </div>
+            <div class="form-group">
+                <label for="start_time">Start Time</label>
+                <input type="datetime-local" id="start_time" name="start_time" required>
+            </div>
+            <div class="form-group">
+                <label for="end_time">End Time</label>
+                <input type="datetime-local" id="end_time" name="end_time" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">Confirm Booking</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const token = localStorage.getItem('access_token');
+if (!token) {
+    window.location.href = '/login';
+}
+
+async function loadVehicles() {
+    const response = await fetch('/api/user/vehicles', {
+        headers: { 'Authorization': `Bearer ${token}` }
+    });
+    if (response.status === 401) {
+        localStorage.removeItem('access_token');
+        window.location.href = '/login';
+        return;
+    }
+    const vehicles = await response.json();
+    document.getElementById('stat-vehicles').textContent = vehicles.length;
+    const list = document.getElementById('vehicles-list');
+    list.innerHTML = vehicles.map(v => `
+        <div class="vehicle-item">
+            <div>
+                <span class="plate-badge">${v.license_plate}</span>
+                <div class="item-meta">${v.vehicle_type.toUpperCase()} ${v.make ? '&middot; ' + v.make : ''} ${v.model || ''} ${v.color ? '(' + v.color + ')' : ''}</div>
+            </div>
+        </div>
+    `).join('') || '<div class="empty-state">No vehicles registered yet.</div>';
+}
+
+async function loadSlots() {
+    const response = await fetch('/api/user/slots');
+    const slots = await response.json();
+    document.getElementById('stat-slots').textContent = slots.length;
+    const list = document.getElementById('slots-list');
+    list.innerHTML = slots.map(s => `
+        <div class="slot-item">
+            <div>
+                <span class="plate-badge">${s.slot_number}</span>
+                <div class="item-meta">Floor ${s.floor} &middot; Zone ${s.zone} &middot; $${s.hourly_rate}/hr</div>
+            </div>
+            <button onclick="openBookModal(${s.id}, '${s.slot_number}')" class="btn btn-primary btn-small">Book</button>
+        </div>
+    `).join('') || '<div class="empty-state">No available slots right now.</div>';
+}
+
+async function loadReservations() {
+    const response = await fetch('/api/user/reservations', {
+        headers: { 'Authorization': `Bearer ${token}` }
+    });
+    const reservations = await response.json();
+    document.getElementById('stat-reservations').textContent = reservations.length;
+    const list = document.getElementById('reservations-list');
+    list.innerHTML = reservations.map(r => `
+        <div class="reservation-item">
+            <div>
+                <span class="status-badge status-${r.status}">${r.status}</span>
+                <div class="item-meta">
+                    $${r.total_amount.toFixed(2)} &middot; ${new Date(r.start_time).toLocaleString()}
+                </div>
+            </div>
+            ${r.status !== 'cancelled' ? `<button onclick="cancelReservation(${r.id})" class="btn btn-danger btn-small">Cancel</button>` : ''}
+        </div>
+    `).join('') || '<div class="empty-state">No reservations found.</div>';
+}
+
+function showAddVehicleModal() {
+    document.getElementById('addVehicleModal').style.display = 'block';
+}
+
+function closeModal() {
+    document.getElementById('addVehicleModal').style.display = 'none';
+}
+
+function openBookModal(slotId, slotNumber) {
+    document.getElementById('book_slot_id').value = slotId;
+    document.getElementById('book_slot_label').textContent = slotNumber;
+    loadVehiclesForBooking();
+    document.getElementById('bookSlotModal').style.display = 'block';
+}
+
+function closeBookModal() {
+    document.getElementById('bookSlotModal').style.display = 'none';
+}
+
+async function loadVehiclesForBooking() {
+    const response = await fetch('/api/user/vehicles', {
+        headers: { 'Authorization': `Bearer ${token}` }
+    });
+    const vehicles = await response.json();
+    const select = document.getElementById('book_vehicle_id');
+    select.innerHTML = vehicles.length
+        ? vehicles.map(v => `<option value="${v.id}">${v.license_plate} (${v.vehicle_type})</option>`).join('')
+        : '<option value="" disabled>Please add a vehicle first</option>';
+}
+
+document.getElementById('addVehicleForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+    const data = Object.fromEntries(formData);
+
+    const response = await fetch('/api/user/vehicles', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify(data)
+    });
+
+    if (response.ok) {
+        closeModal();
+        loadVehicles();
+        e.target.reset();
+    } else {
+        const error = await response.json();
+        alert(error.detail || 'Could not add vehicle');
+    }
+});
+
+document.getElementById('bookSlotForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+    const data = {
+        slot_id: parseInt(formData.get('slot_id')),
+        vehicle_id: parseInt(formData.get('vehicle_id')),
+        start_time: formData.get('start_time'),
+        end_time: formData.get('end_time')
+    };
+
+    const response = await fetch('/api/user/reservations', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify(data)
+    });
+
+    if (response.ok) {
+        closeBookModal();
+        loadSlots();
+        loadReservations();
+        e.target.reset();
+    } else {
+        const error = await response.json();
+        alert(error.detail || 'Booking failed');
+    }
+});
+
+async function cancelReservation(id) {
+    if (confirm('Are you sure you want to cancel this reservation?')) {
+        const response = await fetch(`/api/user/reservations/${id}`, {
+            method: 'DELETE',
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+
+        if (response.ok) {
+            loadReservations();
+            loadSlots();
+        }
+    }
+}
+
+loadVehicles();
+loadSlots();
+loadReservations();
+</script>
+{% endblock %}

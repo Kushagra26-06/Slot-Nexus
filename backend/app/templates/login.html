@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+
+{% block title %}SlotWise - Login{% endblock %}
+
+{% block content %}
+<div class="auth-container" style="max-width: 780px; margin: 3rem auto; padding: 0 1.5rem;">
+    <!-- Portal Selection View -->
+    <div id="portalSelector" style="text-align: center;">
+        <div class="auth-header" style="margin-bottom: 2rem;">
+            <h2 style="font-size: 2rem; margin-bottom: 0.5rem;">Choose Your Portal</h2>
+            <p style="color: var(--text-secondary);">Select whether you are signing in as a driver or an administrator</p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem;">
+            <!-- User Side Card -->
+            <div onclick="selectPortal('user')" class="portal-card" style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 2.25rem 1.75rem; cursor: pointer; transition: all 0.25s ease; text-align: left; position: relative; overflow: hidden;">
+                <div style="width: 48px; height: 48px; border-radius: 12px; background: rgba(99, 102, 241, 0.15); color: var(--accent-primary); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; margin-bottom: 1.25rem;">
+                    🚗
+                </div>
+                <h3 style="font-size: 1.25rem; margin-bottom: 0.5rem; color: var(--text-primary);">User Side</h3>
+                <p style="color: var(--text-secondary); font-size: 0.92rem; margin-bottom: 1.5rem;">
+                    Book parking slots, manage your vehicles, and view your active reservations.
+                </p>
+                <span class="btn btn-primary" style="display: inline-block; width: 100%; text-align: center;">Continue as User →</span>
+            </div>
+
+            <!-- Admin Side Card -->
+            <div onclick="selectPortal('admin')" class="portal-card" style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 2.25rem 1.75rem; cursor: pointer; transition: all 0.25s ease; text-align: left; position: relative; overflow: hidden;">
+                <div style="width: 48px; height: 48px; border-radius: 12px; background: rgba(6, 182, 212, 0.15); color: var(--accent-secondary); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; margin-bottom: 1.25rem;">
+                    🛡️
+                </div>
+                <h3 style="font-size: 1.25rem; margin-bottom: 0.5rem; color: var(--text-primary);">Admin Side</h3>
+                <p style="color: var(--text-secondary); font-size: 0.92rem; margin-bottom: 1.5rem;">
+                    Monitor live occupancy, manage parking slots & pricing, and view booking analytics.
+                </p>
+                <span class="btn" style="display: inline-block; width: 100%; text-align: center; background: rgba(6, 182, 212, 0.15); color: var(--accent-secondary); border: 1px solid rgba(6, 182, 212, 0.35);">Continue as Admin →</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Form View (hidden until portal selected) -->
+    <div id="loginCard" class="auth-card" style="display: none; max-width: 440px; margin: 0 auto;">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem;">
+            <span id="portalBadge" style="font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; padding: 0.3rem 0.75rem; border-radius: 999px;"></span>
+            <button type="button" onclick="backToPortals()" style="background: none; border: none; color: var(--text-secondary); cursor: pointer; font-size: 0.85rem;">← Switch Portal</button>
+        </div>
+        <div class="auth-header">
+            <h2 id="loginTitle">Welcome back</h2>
+            <p id="loginSubtitle">Sign in to manage your vehicles and parking slots</p>
+        </div>
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" name="email" placeholder="you@example.com" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" placeholder="Enter your password" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-full" id="loginBtn">Sign In</button>
+        </form>
+        <div id="error-message" class="error-message"></div>
+        <p class="auth-link" id="registerLink">
+            Don't have an account? <a href="/register">Create one</a>
+        </p>
+    </div>
+</div>
+
+<style>
+.portal-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent-primary) !important;
+    background: var(--bg-card-hover) !important;
+    box-shadow: var(--shadow-lg);
+}
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let selectedPortal = 'user';
+
+function selectPortal(portal) {
+    selectedPortal = portal;
+    document.getElementById('portalSelector').style.display = 'none';
+    document.getElementById('loginCard').style.display = 'block';
+    document.getElementById('error-message').textContent = '';
+
+    const badge = document.getElementById('portalBadge');
+    const title = document.getElementById('loginTitle');
+    const subtitle = document.getElementById('loginSubtitle');
+    const registerLink = document.getElementById('registerLink');
+    const emailInput = document.getElementById('email');
+
+    if (portal === 'admin') {
+        badge.textContent = '🛡️ Admin Portal';
+        badge.style.background = 'rgba(6, 182, 212, 0.15)';
+        badge.style.color = 'var(--accent-secondary)';
+        title.textContent = 'Admin Sign In';
+        subtitle.textContent = 'Access the SlotWise operations & parking control center';
+        registerLink.style.display = 'none';
+        emailInput.placeholder = 'admin@slotwise.com';
+    } else {
+        badge.textContent = '🚗 User Portal';
+        badge.style.background = 'rgba(99, 102, 241, 0.15)';
+        badge.style.color = 'var(--accent-primary)';
+        title.textContent = 'Welcome back';
+        subtitle.textContent = 'Sign in to manage your vehicles and parking slots';
+        registerLink.style.display = 'block';
+        emailInput.placeholder = 'you@example.com';
+    }
+}
+
+function backToPortals() {
+    document.getElementById('loginCard').style.display = 'none';
+    document.getElementById('portalSelector').style.display = 'block';
+    document.getElementById('error-message').textContent = '';
+}
+
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const errorEl = document.getElementById('error-message');
+    const btn = document.getElementById('loginBtn');
+    errorEl.textContent = '';
+    btn.disabled = true;
+    btn.textContent = 'Signing in...';
+
+    const formData = new FormData(e.target);
+    const data = {
+        username: formData.get('email'),
+        password: formData.get('password')
+    };
+
+    try {
+        const response = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams(data)
+        });
+
+        if (response.ok) {
+            const result = await response.json();
+            localStorage.setItem('access_token', result.access_token);
+
+            // Verify user role
+            const meRes = await fetch('/api/auth/me', {
+                headers: { 'Authorization': `Bearer ${result.access_token}` }
+            });
+            const me = await meRes.json();
+
+            if (selectedPortal === 'admin') {
+                if (me.role !== 'admin') {
+                    localStorage.removeItem('access_token');
+                    errorEl.textContent = 'Access denied: This account does not have admin privileges.';
+                    return;
+                }
+                window.location.href = '/admin';
+            } else {
+                window.location.href = '/dashboard';
+            }
+        } else {
+            const error = await response.json();
+            errorEl.textContent = error.detail || 'Invalid email or password';
+        }
+    } catch (error) {
+        errorEl.textContent = 'Unable to connect to the server. Please try again.';
+    } finally {
+        btn.disabled = false;
+        btn.textContent = 'Sign In';
+    }
+});
+</script>
+{% endblock %}

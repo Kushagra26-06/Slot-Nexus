@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SlotWise - Admin Control Center</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        .admin-shell {
+            display: flex;
+            min-height: 100vh;
+        }
+        /* Left Icon Sidebar */
+        .admin-sidebar {
+            width: 76px;
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1.25rem 0;
+            gap: 0.75rem;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            z-index: 50;
+        }
+        .sidebar-logo {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #fff;
+            margin-bottom: 1.25rem;
+            text-decoration: none;
+        }
+        .nav-icon-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+        .nav-icon-btn:hover {
+            background: var(--bg-card);
+            color: var(--text-primary);
+        }
+        .nav-icon-btn.active {
+            background: var(--accent-primary);
+            color: #fff;
+            box-shadow: 0 4px 14px rgba(99, 102, 241, 0.4);
+        }
+        .sidebar-spacer { flex: 1; }
+
+        /* Main Area */
+        .admin-main {
+            flex: 1;
+            padding: 1.5rem 2rem;
+            max-width: 1440px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* Top Bar */
+        .admin-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+        }
+        .topbar-title {
+            font-size: 1.35rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+        .search-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 999px;
+            padding: 0.55rem 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            min-width: 280px;
+        }
+        .search-box input {
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            outline: none;
+            width: 100%;
+            font-size: 0.9rem;
+        }
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .pill-tabs {
+            display: flex;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 999px;
+            padding: 0.25rem;
+            gap: 0.25rem;
+        }
+        .pill-tab {
+            padding: 0.35rem 0.9rem;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border: none;
+            background: transparent;
+        }
+        .pill-tab.active {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        /* Featured Top Card (matching reference) */
+        .featured-grid {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 1.25rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            margin-bottom: 1.25rem;
+            align-items: center;
+        }
+        .mini-info-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.85rem;
+        }
+        .mini-info-box {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 0.85rem 1rem;
+        }
+        .mini-info-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 0.25rem;
+        }
+        .mini-info-value {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        .car-showcase {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        /* 3 KPI Cards */
+        .kpi-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.25rem;
+            margin-bottom: 1.25rem;
+        }
+        .kpi-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 1.25rem 1.4rem;
+        }
+        .kpi-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            margin-bottom: 0.5rem;
+        }
+        .kpi-value-row {
+            display: flex;
+            align-items: baseline;
+            gap: 0.6rem;
+            margin-bottom: 0.85rem;
+        }
+        .kpi-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .kpi-delta {
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+        .delta-up { color: var(--success); }
+        .delta-down { color: var(--danger); }
+        .spark-bars {
+            display: flex;
+            align-items: flex-end;
+            gap: 4px;
+            height: 22px;
+        }
+        .spark-bar {
+            flex: 1;
+            border-radius: 2px;
+            background: rgba(255, 255, 255, 0.08);
+            height: 100%;
+        }
+        .spark-bar.filled {
+            background: var(--accent-primary);
+        }
+        .spark-bar.cyan {
+            background: var(--accent-secondary);
+        }
+
+        /* Bottom Charts Row */
+        .charts-row {
+            display: grid;
+            grid-template-columns: 1.45fr 1fr;
+            gap: 1.25rem;
+        }
+        .chart-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 1.4rem;
+        }
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        .bar-chart {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            height: 190px;
+            gap: 0.6rem;
+            padding-top: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .bar-col {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100%;
+            justify-content: flex-end;
+            gap: 0.4rem;
+        }
+        .bar-fill {
+            width: 100%;
+            max-width: 28px;
+            border-radius: 6px 6px 0 0;
+            background: linear-gradient(180deg, var(--accent-primary) 0%, rgba(99, 102, 241, 0.15) 100%);
+            border-top: 2px solid var(--accent-secondary);
+            transition: height 0.4s ease;
+        }
+        .bar-label {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+        }
+
+        /* Zone Gauge */
+        .gauge-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 0.5rem 0 1rem;
+        }
+        .zone-legend {
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+        }
+        .legend-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.88rem;
+        }
+        .legend-left {
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            color: var(--text-secondary);
+        }
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+        }
+
+        /* Slots Grid */
+        .slots-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 1rem;
+        }
+        .slot-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 1.1rem;
+            transition: transform 0.2s ease;
+        }
+        .slot-card.allocated {
+            border-color: rgba(245, 158, 11, 0.5);
+            background: linear-gradient(180deg, rgba(245, 158, 11, 0.08) 0%, var(--bg-card) 100%);
+        }
+        .slot-card.vacant {
+            border-color: rgba(16, 185, 129, 0.35);
+        }
+        .slot-card.maintenance {
+            border-color: rgba(239, 68, 68, 0.4);
+            opacity: 0.8;
+        }
+        .status-badge {
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 0.2rem 0.6rem;
+            border-radius: 999px;
+            text-transform: uppercase;
+        }
+        .badge-vacant { background: var(--success-bg); color: var(--success); }
+        .badge-allocated { background: var(--warning-bg); color: var(--warning); }
+        .badge-maintenance { background: var(--danger-bg); color: var(--danger); }
+
+        /* Table */
+        .admin-table-wrap {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            overflow-x: auto;
+        }
+        table.admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+        table.admin-table th, table.admin-table td {
+            padding: 0.9rem 1.1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+        table.admin-table th {
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        /* Modal */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.65);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+        }
+        .modal-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 1.75rem;
+            width: 100%;
+            max-width: 440px;
+        }
+
+        .tab-section { display: none; }
+        .tab-section.active { display: block; }
+
+        @media (max-width: 960px) {
+            .featured-grid, .kpi-row, .charts-row { grid-template-columns: 1fr; }
+            .mini-info-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+<div class="admin-shell">
+    <!-- Left Icon Sidebar -->
+    <aside class="admin-sidebar">
+        <a href="/admin" class="sidebar-logo" title="SlotWise Admin">S</a>
+        <button class="nav-icon-btn active" onclick="switchTab('overview', this)" title="Dashboard Overview">📊</button>
+        <button class="nav-icon-btn" onclick="switchTab('slots', this)" title="Parking Slots & Pricing">🅿️</button>
+        <button class="nav-icon-btn" onclick="switchTab('bookings', this)" title="Bookings & Sessions">📋</button>
+        <button class="nav-icon-btn" onclick="switchTab('reports', this)" title="Reports & Revenue">📈</button>
+        <div class="sidebar-spacer"></div>
+        <button class="nav-icon-btn" onclick="logout()" title="Logout">🚪</button>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="admin-main">
+        <!-- Top Bar -->
+        <header class="admin-topbar">
+            <div class="topbar-left">
+                <span class="topbar-title">SlotWise <span style="color: var(--accent-secondary); font-weight: 500; font-size: 0.95rem;">Admin</span></span>
+                <div class="search-box">
+                    <span>🔍</span>
+                    <input type="text" id="globalSearch" placeholder="Search slots, customers, plates..." oninput="handleSearch(this.value)">
+                </div>
+            </div>
+            <div class="topbar-right">
+                <div class="pill-tabs">
+                    <button class="pill-tab active" onclick="setPeriod(this)">Today</button>
+                    <button class="pill-tab" onclick="setPeriod(this)">This Week</button>
+                    <button class="pill-tab" onclick="setPeriod(this)">This Month</button>
+                </div>
+                <button class="btn btn-primary" onclick="openAddSlotModal()">+ Add Slot</button>
+            </div>
+        </header>
+
+        <!-- TAB 1: OVERVIEW -->
+        <section id="tab-overview" class="tab-section active">
+            <!-- Featured Active Session Card -->
+            <div class="featured-grid">
+                <div class="mini-info-grid">
+                    <div class="mini-info-box">
+                        <div class="mini-info-label">Area name</div>
+                        <div class="mini-info-value" id="featArea">Floor 1 · Zone A</div>
+                    </div>
+                    <div class="mini-info-box">
+                        <div class="mini-info-label">Customer name</div>
+                        <div class="mini-info-value" id="featCustomer">No active session</div>
+                    </div>
+                    <div class="mini-info-box">
+                        <div class="mini-info-label">Slot Code</div>
+                        <div class="mini-info-value" id="featSlot">--</div>
+                    </div>
+                    <div class="mini-info-box">
+                        <div class="mini-info-label">Vehicle Type</div>
+                        <div class="mini-info-value" id="featVehicle">Standard</div>
+                    </div>
+                    <div class="mini-info-box">
+                        <div class="mini-info-label">License Plate</div>
+                        <div class="mini-info-value" id="featPlate">--</div>
+                    </div>
+                    <div class="mini-info-box">
+                        <div class="mini-info-label">Session Status</div>
+                        <div class="mini-info-value" id="featStatus" style="color: var(--accent-secondary);">Ready</div>
+                    </div>
+                </div>
+                <div class="car-showcase">
+                    <!-- Sleek SVG Car Illustration -->
+                    <svg viewBox="0 0 360 130" width="100%" style="max-width: 340px;">
+                        <defs>
+                            <linearGradient id="carBody" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#e2e8f0"/>
+                                <stop offset="50%" stop-color="#94a3b8"/>
+                                <stop offset="100%" stop-color="#475569"/>
+                            </linearGradient>
+                            <linearGradient id="glass" x1="0" y1="0" x2="1" y2="0">
+                                <stop offset="0%" stop-color="#0f172a"/>
+                                <stop offset="100%" stop-color="#1e293b"/>
+                            </linearGradient>
+                        </defs>
+                        <ellipse cx="180" cy="112" rx="145" ry="10" fill="rgba(99,102,241,0.18)"/>
+                        <path d="M40 85 Q42 62 75 56 L125 32 Q165 24 220 32 L278 56 Q318 62 325 82 L322 96 L38 96 Z" fill="url(#carBody)"/>
+                        <path d="M122 38 L168 32 L212 36 L252 56 L112 56 Z" fill="url(#glass)"/>
+                        <circle cx="95" cy="96" r="22" fill="#0f172a" stroke="#64748b" stroke-width="4"/>
+                        <circle cx="95" cy="96" r="10" fill="#94a3b8"/>
+                        <circle cx="265" cy="96" r="22" fill="#0f172a" stroke="#64748b" stroke-width="4"/>
+                        <circle cx="265" cy="96" r="10" fill="#94a3b8"/>
+                        <rect x="308" y="68" width="14" height="7" rx="3" fill="#06b6d4"/>
+                        <rect x="40" y="70" width="12" height="6" rx="3" fill="#ef4444"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- 3 KPI Cards -->
+            <div class="kpi-row">
+                <div class="kpi-card">
+                    <div class="kpi-header"><span>Active Users / Sessions</span><span>•••</span></div>
+                    <div class="kpi-value-row">
+                        <span class="kpi-value" id="kpiActiveSessions">0</span>
+                        <span class="kpi-delta delta-up" id="kpiUsersNote">0 registered</span>
+                    </div>
+                    <div class="spark-bars" id="spark1"></div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-header"><span>Bookings Today</span><span>•••</span></div>
+                    <div class="kpi-value-row">
+                        <span class="kpi-value" id="kpiBookingsToday">0</span>
+                        <span class="kpi-delta delta-up" id="kpiRevenueNote">$0.00 est.</span>
+                    </div>
+                    <div class="spark-bars" id="spark2"></div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-header"><span>Available Spaces (Vacant)</span><span>•••</span></div>
+                    <div class="kpi-value-row">
+                        <span class="kpi-value" id="kpiAvailable">0</span>
+                        <span class="kpi-delta" id="kpiAllocatedNote" style="color: var(--warning);">0 allocated</span>
+                    </div>
+                    <div class="spark-bars" id="spark3"></div>
+                </div>
+            </div>
+
+            <!-- Bottom Charts -->
+            <div class="charts-row">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <div>
+                            <div style="font-size: 0.9rem; color: var(--text-secondary);">KPI Performance & Occupancy</div>
+                            <div style="font-size: 1.65rem; font-weight: 700; margin-top: 0.2rem;" id="kpiOccupancyBig">0% <span style="font-size: 0.85rem; color: var(--success); font-weight: 500;">Live utilization</span></div>
+                        </div>
+                        <span style="font-size: 0.82rem; color: var(--text-muted); background: var(--bg-input); padding: 0.35rem 0.75rem; border-radius: 8px;">2026</span>
+                    </div>
+                    <div class="bar-chart" id="monthlyBarChart"></div>
+                </div>
+
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <span style="font-weight: 600;">Parking Zone Allocation</span>
+                        <span style="color: var(--text-muted);">•••</span>
+                    </div>
+                    <div class="gauge-wrap">
+                        <svg viewBox="0 0 200 115" width="210">
+                            <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="14" stroke-linecap="round"/>
+                            <path id="gaugeArc" d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="url(#gaugeGrad)" stroke-width="14" stroke-linecap="round" stroke-dasharray="251.2" stroke-dashoffset="251.2"/>
+                            <defs>
+                                <linearGradient id="gaugeGrad" x1="0" y1="0" x2="1" y2="0">
+                                    <stop offset="0%" stop-color="#6366f1"/>
+                                    <stop offset="100%" stop-color="#06b6d4"/>
+                                </linearGradient>
+                            </defs>
+                            <text x="100" y="82" text-anchor="middle" fill="#f8fafc" font-size="24" font-weight="700" id="gaugePctText">0%</text>
+                            <text x="100" y="102" text-anchor="middle" fill="#94a3b8" font-size="11">Allocated</text>
+                        </svg>
+                    </div>
+                    <div class="zone-legend">
+                        <div class="legend-item">
+                            <span class="legend-left"><span class="legend-dot" style="background: var(--warning);"></span>Allocated / Occupied</span>
+                            <strong id="legAllocated">0 slots</strong>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-left"><span class="legend-dot" style="background: var(--accent-primary);"></span>Reserved</span>
+                            <strong id="legReserved">0 slots</strong>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-left"><span class="legend-dot" style="background: var(--success);"></span>Vacant / Available</span>
+                            <strong id="legVacant">0 slots</strong>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-left"><span class="legend-dot" style="background: var(--danger);"></span>Maintenance</span>
+                            <strong id="legMaint">0 slots</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: PARKING SLOTS & PRICING -->
+        <section id="tab-slots" class="tab-section">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+                <div>
+                    <h2 style="font-size: 1.35rem;">Parking Slots & Pricing</h2>
+                    <p style="color: var(--text-secondary); font-size: 0.9rem;">Booked slots appear as <strong>Allocated</strong>; free slots appear as <strong>Vacant</strong>.</p>
+                </div>
+                <button class="btn btn-primary" onclick="openAddSlotModal()">+ Add New Slot</button>
+            </div>
+            <div class="slots-grid" id="slotsGrid"></div>
+        </section>
+
+        <!-- TAB 3: BOOKINGS & SESSIONS -->
+        <section id="tab-bookings" class="tab-section">
+            <div style="margin-bottom: 1.25rem;">
+                <h2 style="font-size: 1.35rem;">Customer Bookings & Active Sessions</h2>
+                <p style="color: var(--text-secondary); font-size: 0.9rem;">Monitor reservations and manage active parking sessions.</p>
+            </div>
+            <div class="admin-table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Customer</th>
+                            <th>Slot</th>
+                            <th>Vehicle / Plate</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bookingsTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- TAB 4: REPORTS -->
+        <section id="tab-reports" class="tab-section">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+                <div>
+                    <h2 style="font-size: 1.35rem;">Parking & Revenue Reports</h2>
+                    <p style="color: var(--text-secondary); font-size: 0.9rem;">Zone-level capacity and utilization summary.</p>
+                </div>
+                <button class="btn btn-primary" onclick="exportCSV()">⬇ Export CSV Report</button>
+            </div>
+            <div class="admin-table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Zone</th>
+                            <th>Total Slots</th>
+                            <th>Vacant</th>
+                            <th>Allocated</th>
+                            <th>Maintenance</th>
+                            <th>Utilization</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reportsTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
+
+<!-- Add Slot Modal -->
+<div id="addSlotModal" class="modal-backdrop">
+    <div class="modal-card">
+        <h3 style="margin-bottom: 1rem;">Add Parking Slot</h3>
+        <form id="addSlotForm">
+            <div class="form-group">
+                <label>Slot Number (e.g., E1)</label>
+                <input type="text" id="newSlotNumber" required placeholder="E1">
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+                <div class="form-group">
+                    <label>Floor</label>
+                    <input type="number" id="newSlotFloor" value="1" min="1" required>
+                </div>
+                <div class="form-group">
+                    <label>Zone</label>
+                    <input type="text" id="newSlotZone" value="A" required>
+                </div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+                <div class="form-group">
+                    <label>Type</label>
+                    <select id="newSlotType" style="width: 100%; padding: 0.65rem; background: var(--bg-input); color: var(--text-primary); border: 1px solid var(--border-color); border-radius: 8px;">
+                        <option value="standard">Standard</option>
+                        <option value="compact">Compact</option>
+                        <option value="large">Large</option>
+                        <option value="bike">Bike</option>
+                        <option value="disabled">Disabled</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Hourly Rate ($)</label>
+                    <input type="number" id="newSlotRate" value="5.0" step="0.5" min="1" required>
+                </div>
+            </div>
+            <div style="display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 1rem;">
+                <button type="button" class="btn" style="background: var(--bg-input); color: var(--text-secondary);" onclick="closeAddSlotModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary">Create Slot</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+const token = localStorage.getItem('access_token');
+if (!token) {
+    window.location.href = '/login';
+}
+
+let cachedSlots = [];
+let cachedBookings = [];
+let cachedZones = [];
+
+function authHeaders() {
+    return {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json'
+    };
+}
+
+function logout() {
+    localStorage.removeItem('access_token');
+    window.location.href = '/login';
+}
+
+function switchTab(tabName, btn) {
+    document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+    document.getElementById(`tab-${tabName}`).classList.add('active');
+    document.querySelectorAll('.nav-icon-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+}
+
+function setPeriod(btn) {
+    document.querySelectorAll('.pill-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+}
+
+function renderSparkBars(containerId, filledCount, colorClass = 'filled') {
+    const el = document.getElementById(containerId);
+    el.innerHTML = '';
+    for (let i = 0; i < 24; i++) {
+        const bar = document.createElement('div');
+        bar.className = 'spark-bar' + (i < filledCount ? ` ${colorClass}` : '');
+        el.appendChild(bar);
+    }
+}
+
+function renderMonthlyChart(occupancyPct) {
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const base = [45, 32, 28, 58, 42, 35, 72, 84, 48, 70, 30, Math.max(25, Math.round(occupancyPct))];
+    const container = document.getElementById('monthlyBarChart');
+    container.innerHTML = months.map((m, i) => `
+        <div class="bar-col">
+            <div class="bar-fill" style="height: ${base[i]}%;" title="${m}: ${base[i]}%"></div>
+            <span class="bar-label">${m}</span>
+        </div>
+    `).join('');
+}
+
+async function loadOverview() {
+    const res = await fetch('/api/admin/overview', { headers: authHeaders() });
+    if (res.status === 401 || res.status === 403) {
+        logout();
+        return;
+    }
+    const data = await res.json();
+    const s = data.stats;
+    cachedZones = data.zones || [];
+
+    document.getElementById('kpiActiveSessions').textContent = s.active_sessions;
+    document.getElementById('kpiUsersNote').textContent = `${s.total_users} users`;
+    document.getElementById('kpiBookingsToday').textContent = s.bookings_today;
+    document.getElementById('kpiRevenueNote').textContent = `$${s.total_revenue.toFixed(2)} rev`;
+    document.getElementById('kpiAvailable').textContent = `${s.available_slots} / ${s.total_slots}`;
+    document.getElementById('kpiAllocatedNote').textContent = `${s.allocated_slots} allocated`;
+
+    document.getElementById('kpiOccupancyBig').innerHTML = `${s.occupancy_pct}% <span style="font-size: 0.85rem; color: var(--success); font-weight: 500;">Live utilization</span>`;
+    document.getElementById('gaugePctText').textContent = `${s.occupancy_pct}%`;
+
+    const maxDash = 251.2;
+    const offset = maxDash - (maxDash * (s.occupancy_pct / 100));
+    document.getElementById('gaugeArc').setAttribute('stroke-dashoffset', offset);
+
+    document.getElementById('legAllocated').textContent = `${s.occupied_slots} slots`;
+    document.getElementById('legReserved').textContent = `${s.reserved_slots} slots`;
+    document.getElementById('legVacant').textContent = `${s.available_slots} slots`;
+    document.getElementById('legMaint').textContent = `${s.maintenance_slots} slots`;
+
+    if (data.featured_booking) {
+        const fb = data.featured_booking;
+        document.getElementById('featArea').textContent = fb.area_name;
+        document.getElementById('featCustomer').textContent = fb.customer_name;
+        document.getElementById('featSlot').textContent = fb.slot_number;
+        document.getElementById('featVehicle').textContent = fb.vehicle_type;
+        document.getElementById('featPlate').textContent = fb.license_plate;
+        document.getElementById('featStatus').textContent = fb.status.toUpperCase();
+    }
+
+    renderSparkBars('spark1', Math.min(24, Math.max(4, s.active_sessions * 4)));
+    renderSparkBars('spark2', Math.min(24, Math.max(4, s.bookings_today * 3)));
+    renderSparkBars('spark3', Math.round((s.available_slots / Math.max(1, s.total_slots)) * 24), 'cyan');
+    renderMonthlyChart(s.occupancy_pct);
+    renderReportsTable();
+}
+
+async function loadSlots() {
+    const res = await fetch('/api/admin/slots', { headers: authHeaders() });
+    if (!res.ok) return;
+    cachedSlots = await res.json();
+    renderSlots(cachedSlots);
+}
+
+function renderSlots(slots) {
+    const grid = document.getElementById('slotsGrid');
+    grid.innerHTML = slots.map(slot => {
+        const isAlloc = slot.is_allocated;
+        const isMaint = slot.status === 'maintenance';
+        const cardClass = isAlloc ? 'allocated' : (isMaint ? 'maintenance' : 'vacant');
+        const badgeClass = isAlloc ? 'badge-allocated' : (isMaint ? 'badge-maintenance' : 'badge-vacant');
+        const badgeLabel = isAlloc ? 'Allocated' : (isMaint ? 'Maintenance' : 'Vacant');
+
+        return `
+        <div class="slot-card ${cardClass}">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.65rem;">
+                <strong style="font-size: 1.15rem;">${slot.slot_number}</strong>
+                <span class="status-badge ${badgeClass}">${badgeLabel}</span>
+            </div>
+            <div style="font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 0.5rem;">
+                Floor ${slot.floor} · Zone ${slot.zone} · ${slot.slot_type}
+            </div>
+            ${slot.occupant ? `
+                <div style="font-size: 0.8rem; background: var(--bg-input); padding: 0.45rem 0.6rem; border-radius: 6px; margin-bottom: 0.6rem;">
+                    👤 ${slot.occupant.customer_name} (${slot.occupant.license_plate})
+                </div>
+            ` : ''}
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.75rem; padding-top: 0.65rem; border-top: 1px solid var(--border-color);">
+                <span style="font-family: 'JetBrains Mono', monospace; font-weight: 600;">$${slot.hourly_rate.toFixed(2)}/hr</span>
+                <button class="btn" style="padding: 0.25rem 0.6rem; font-size: 0.75rem; background: var(--bg-input); color: var(--text-primary);" onclick="editSlotRate(${slot.id}, ${slot.hourly_rate})">Edit Rate</button>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+async function editSlotRate(slotId, currentRate) {
+    const newRate = prompt('Enter new hourly rate ($):', currentRate);
+    if (newRate === null || isNaN(parseFloat(newRate))) return;
+    await fetch(`/api/admin/slots/${slotId}`, {
+        method: 'PATCH',
+        headers: authHeaders(),
+        body: JSON.stringify({ hourly_rate: parseFloat(newRate) })
+    });
+    loadSlots();
+}
+
+async function loadBookings() {
+    const res = await fetch('/api/admin/bookings', { headers: authHeaders() });
+    if (!res.ok) return;
+    cachedBookings = await res.json();
+    renderBookings(cachedBookings);
+}
+
+function renderBookings(bookings) {
+    const tbody = document.getElementById('bookingsTableBody');
+    if (bookings.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 2rem;">No bookings recorded yet.</td></tr>';
+        return;
+    }
+    tbody.innerHTML = bookings.map(b => `
+        <tr>
+            <td>#${b.id}</td>
+            <td><strong>${b.customer_name}</strong><br><span style="font-size: 0.78rem; color: var(--text-muted);">${b.customer_email}</span></td>
+            <td><strong>${b.slot_number}</strong> (F${b.floor}-${b.zone})</td>
+            <td>${b.vehicle_type} · <code>${b.license_plate}</code></td>
+            <td>$${b.total_amount.toFixed(2)}</td>
+            <td><span class="status-badge ${b.status === 'completed' ? 'badge-vacant' : 'badge-allocated'}">${b.status}</span></td>
+            <td>
+                <select onchange="updateBookingStatus(${b.id}, this.value)" style="background: var(--bg-input); color: var(--text-primary); border: 1px solid var(--border-color); border-radius: 6px; padding: 0.3rem 0.5rem; font-size: 0.8rem;">
+                    <option value="">Change...</option>
+                    <option value="active">Mark Active</option>
+                    <option value="completed">Complete (Free Slot)</option>
+                    <option value="cancelled">Cancel (Free Slot)</option>
+                </select>
+            </td>
+        </tr>
+    `).join('');
+}
+
+async function updateBookingStatus(id, status) {
+    if (!status) return;
+    await fetch(`/api/admin/bookings/${id}/status`, {
+        method: 'PATCH',
+        headers: authHeaders(),
+        body: JSON.stringify({ status })
+    });
+    await Promise.all([loadOverview(), loadSlots(), loadBookings()]);
+}
+
+function renderReportsTable() {
+    const tbody = document.getElementById('reportsTableBody');
+    tbody.innerHTML = cachedZones.map(z => {
+        const util = z.total > 0 ? Math.round((z.allocated / z.total) * 100) : 0;
+        return `
+        <tr>
+            <td><strong>${z.zone}</strong></td>
+            <td>${z.total}</td>
+            <td style="color: var(--success);">${z.vacant}</td>
+            <td style="color: var(--warning);">${z.allocated}</td>
+            <td style="color: var(--danger);">${z.maintenance}</td>
+            <td>${util}%</td>
+        </tr>`;
+    }).join('');
+}
+
+function exportCSV() {
+    let csv = 'Zone,Total Slots,Vacant,Allocated,Maintenance\n';
+    cachedZones.forEach(z => {
+        csv += `"${z.zone}",${z.total},${z.vacant},${z.allocated},${z.maintenance}\n`;
+    });
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'slotwise_parking_report.csv';
+    a.click();
+}
+
+function handleSearch(query) {
+    const q = query.toLowerCase();
+    renderSlots(cachedSlots.filter(s =>
+        s.slot_number.toLowerCase().includes(q) ||
+        (s.occupant && s.occupant.customer_name.toLowerCase().includes(q))
+    ));
+    renderBookings(cachedBookings.filter(b =>
+        b.customer_name.toLowerCase().includes(q) ||
+        b.slot_number.toLowerCase().includes(q) ||
+        b.license_plate.toLowerCase().includes(q)
+    ));
+}
+
+function openAddSlotModal() { document.getElementById('addSlotModal').style.display = 'flex'; }
+function closeAddSlotModal() { document.getElementById('addSlotModal').style.display = 'none'; }
+
+document.getElementById('addSlotForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const payload = {
+        slot_number: document.getElementById('newSlotNumber').value,
+        floor: parseInt(document.getElementById('newSlotFloor').value),
+        zone: document.getElementById('newSlotZone').value,
+        slot_type: document.getElementById('newSlotType').value,
+        hourly_rate: parseFloat(document.getElementById('newSlotRate').value)
+    };
+    const res = await fetch('/api/admin/slots', {
+        method: 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify(payload)
+    });
+    if (res.ok) {
+        closeAddSlotModal();
+        await Promise.all([loadOverview(), loadSlots()]);
+    } else {
+        const err = await res.json();
+        alert(err.detail || 'Failed to create slot');
+    }
+});
+
+// Initial load
+loadOverview();
+loadSlots();
+loadBookings();
+</script>
+</body>
+</html>

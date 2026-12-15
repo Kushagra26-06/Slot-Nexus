@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SlotWise - Smart Parking{% endblock %}</title>
+    <link rel="stylesheet" href="/static/css/style.css?v=2">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="nav-logo">
+                <div class="nav-logo-icon">P</div>
+                <h1>SlotWise</h1>
+            </a>
+            <div class="nav-links" id="navLinks">
+                <a href="/">Home</a>
+                <a href="/dashboard" id="nav-dashboard" style="display:none;">Dashboard</a>
+                <a href="/login" id="nav-login">Login</a>
+                <a href="/register" id="nav-register" class="nav-cta">Get Started</a>
+                <a href="#" id="nav-logout" style="display:none;" onclick="logoutUser(event)">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2026 SlotWise &mdash; Smart Parking Management System</p>
+    </footer>
+
+    <script src="/static/js/main.js"></script>
+    <script>
+        (function () {
+            const hasToken = Boolean(localStorage.getItem('access_token'));
+            const dashLink = document.getElementById('nav-dashboard');
+            const loginLink = document.getElementById('nav-login');
+            const regLink = document.getElementById('nav-register');
+            const logoutLink = document.getElementById('nav-logout');
+            if (hasToken) {
+                dashLink.style.display = 'inline-block';
+                logoutLink.style.display = 'inline-block';
+                loginLink.style.display = 'none';
+                regLink.style.display = 'none';
+            }
+        })();
+
+        function logoutUser(e) {
+            e.preventDefault();
+            localStorage.removeItem('access_token');
+            window.location.href = '/login';
+        }
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>
