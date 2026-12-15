@@ -72,7 +72,7 @@ Slot Nexus/
 │   ├── export_mysql.py        # Exports slotwise.db to slotwise_mysql_dump.sql
 │   ├── slotwise.db            # SQLite database
 │   └── requirements.txt
-├── start_slotwise.bat         # Quick-start script for Windows
+├── start_slot_nexus.bat       # Quick-start script for Windows
 └── README.md
 ```
 
@@ -96,7 +96,7 @@ python seed_db.py
 ```powershell
 uvicorn app.main:app --reload
 ```
-Or double-click `start_slotwise.bat` from the project root.
+Or double-click `start_slot_nexus.bat` from the project root.
 
 ### 4. Access the App
 - **Home:** `http://127.0.0.1:8000/`

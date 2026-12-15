@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SlotWise - Admin Control Center</title>
+    <title>Slot Nexus - Admin Control Center</title>
     <link rel="stylesheet" href="/static/css/style.css">
     <style>
         .admin-shell {
@@ -409,7 +409,7 @@
 <div class="admin-shell">
     <!-- Left Icon Sidebar -->
     <aside class="admin-sidebar">
-        <a href="/admin" class="sidebar-logo" title="SlotWise Admin">S</a>
+        <a href="/admin" class="sidebar-logo" title="Slot Nexus Admin">S</a>
         <button class="nav-icon-btn active" onclick="switchTab('overview', this)" title="Dashboard Overview">📊</button>
         <button class="nav-icon-btn" onclick="switchTab('slots', this)" title="Parking Slots & Pricing">🅿️</button>
         <button class="nav-icon-btn" onclick="switchTab('bookings', this)" title="Bookings & Sessions">📋</button>
@@ -423,7 +423,7 @@
         <!-- Top Bar -->
         <header class="admin-topbar">
             <div class="topbar-left">
-                <span class="topbar-title">SlotWise <span style="color: var(--accent-secondary); font-weight: 500; font-size: 0.95rem;">Admin</span></span>
+                <span class="topbar-title">Slot Nexus <span style="color: var(--accent-secondary); font-weight: 500; font-size: 0.95rem;">Admin</span></span>
                 <div class="search-box">
                     <span>🔍</span>
                     <input type="text" id="globalSearch" placeholder="Search slots, customers, plates..." oninput="handleSearch(this.value)">
@@ -903,7 +903,7 @@ function exportCSV() {
     const blob = new Blob([csv], { type: 'text/csv' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = 'slotwise_parking_report.csv';
+    a.download = 'slot_nexus_parking_report.csv';
     a.click();
 }
 
