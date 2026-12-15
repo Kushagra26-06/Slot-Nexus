@@ -1,4 +1,4 @@
-# 🅿️ SlotWise — Smart Parking Management System
+# 🅿️ Slot Nexus — Smart Parking Management System
 
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3.8+-3776AB?style=for-the-badge&logo=python&logoColor=white)
@@ -6,7 +6,7 @@
 ![SQLite](https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
 ![MySQL Workbench](https://img.shields.io/badge/MySQL_Workbench-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
 
-A modern, full-stack **Smart Parking Management System** built with **FastAPI**, **SQLAlchemy**, and **Jinja2** in a sleek dark theme. SlotWise streamlines parking reservations for drivers while giving administrators a real-time control center to monitor occupancy, manage slots and pricing, and export reports.
+A modern, full-stack **Smart Parking Management System** built with **FastAPI**, **SQLAlchemy**, and **Jinja2** in a sleek dark theme. Slot Nexus streamlines parking reservations for drivers while giving administrators a real-time control center to monitor occupancy, manage slots and pricing, and export reports.
 
 ---
 
